@@ -24,4 +24,9 @@ export interface ThreadView {
   items: MessageView[];
   /** Pesan dari lawan bicara yang belum dibaca pemanggil. */
   unread: number;
+  /**
+   * true bila order sudah selesai/dibatalkan. Riwayat tetap bisa dibaca,
+   * tetapi pengiriman pesan baru ditolak backend (`403 chat_closed`).
+   */
+  closed: boolean;
 }

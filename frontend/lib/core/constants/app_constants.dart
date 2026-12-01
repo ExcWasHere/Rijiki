@@ -1,14 +1,11 @@
-import 'package:flutter/foundation.dart';
-
 abstract final class AppConstants {
   static const Duration splashStageDuration = Duration(milliseconds: 1500);
   static const Duration splashMinDuration = Duration(milliseconds: 2800);
 
-  /// Fitur scan sepatu masih memakai model tiruan (model asli belum selesai),
-  /// jadi hanya diaktifkan di build debug. Di build release tombol, tab, dan
-  /// route-nya disembunyikan supaya tidak ada hasil palsu yang tampil ke
-  /// pengguna sungguhan.
-  static const bool scanEnabled = !kReleaseMode;
+  /// Scan sepatu memakai model sungguhan lewat backend (YOLO26-seg di Azure
+  /// VM), jadi aktif di semua build. Bisa dimatikan tanpa ubah kode:
+  /// `flutter build apk --dart-define=SCAN_DISABLED=true`.
+  static const bool scanEnabled = !bool.fromEnvironment('SCAN_DISABLED');
 
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',

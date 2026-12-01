@@ -2,8 +2,8 @@ import type { Bindings } from '../../shared/types/env';
 import type { AuthContextUser } from '../../shared/types/user';
 import { notifyNewMessage } from '../notifications/notifications.events';
 import { loadVisibleOrder, orderNotFound, resolveAccess } from '../orders/orders.access';
-import { flowInfoFromRow, isAssignedToViewer } from '../orders/orders.transitions';
-import type { OrderRow } from '../orders/orders.types';
+import { flowInfoFromRow, isAssignedToViewer, isFinalStatus } from '../orders/orders.transitions';
+import type { OrderRow, OrderStatus } from '../orders/orders.types';
 import {
   countUnreadMessages,
   findLastReadAt,
@@ -11,6 +11,7 @@ import {
   listMessageRows,
   upsertLastRead,
 } from './messages.repo';
+import { AppError } from '../../shared/errors';
 import type { MessageRow, MessageSenderRole, MessageView, ThreadView } from './messages.types';
 
 /** Batas panjang pesan; sama dengan constraint di tabel order_messages. */
@@ -57,6 +58,19 @@ function toView(row: MessageRow, viewerId: string): MessageView {
   };
 }
 
+/**
+ * Pesan penolakan bila percakapan sudah ditutup, null bila masih bisa dibalas.
+ * Order yang selesai dan yang dibatalkan dibedakan supaya pengguna tahu harus
+ * menghubungi siapa.
+ */
+export function chatClosedReason(status: OrderStatus): string | null {
+  if (!isFinalStatus(status)) return null;
+  if (status === 'cancelled') {
+    return 'Percakapan ditutup karena order dibatalkan. Hubungi Rijiki bila masih perlu bantuan.';
+  }
+  return 'Percakapan ditutup karena order sudah selesai. Hubungi Rijiki bila masih perlu bantuan.';
+}
+
 export async function getThread(
   env: Bindings,
   ctx: AuthContextUser,
@@ -74,7 +88,11 @@ export async function getThread(
     since: lastReadAt,
   });
 
-  return { items: rows.map((row) => toView(row, ctx.user.id)), unread };
+  return {
+    items: rows.map((row) => toView(row, ctx.user.id)),
+    unread,
+    closed: isFinalStatus(order.status as OrderStatus),
+  };
 }
 
 export async function sendMessage(
@@ -85,6 +103,13 @@ export async function sendMessage(
 ): Promise<MessageView> {
   const body = rawBody.trim();
   const { order, senderRole } = await loadThreadOrder(env, ctx, orderId);
+
+  // Percakapan ditutup setelah order selesai atau dibatalkan. Riwayat tetap
+  // bisa dibaca (getThread), hanya pengiriman yang ditolak.
+  const closedReason = chatClosedReason(order.status as OrderStatus);
+  if (closedReason) {
+    throw new AppError(403, 'chat_closed', closedReason);
+  }
 
   const saved = await insertMessageRow(env, {
     orderId: order.id,

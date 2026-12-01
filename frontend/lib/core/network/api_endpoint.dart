@@ -28,6 +28,10 @@ abstract final class ApiEndpoints {
 
   static const String services = '/api/services';
 
+  /// Scan sepatu (ML). POST multipart `image`, opsional `shoe_id` dan `conf`.
+  static const String scans = '/api/scans';
+  static String scanById(String id) => '$scans/$id';
+
   /// Owner atau worker berizin manage_cms_services: semua layanan, termasuk nonaktif.
   static const String managementServices = '/api/services/manage';
   static String serviceById(String id) => '$services/$id';

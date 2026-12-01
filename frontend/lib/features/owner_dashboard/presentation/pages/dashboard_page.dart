@@ -14,6 +14,7 @@ import 'package:rijiki/features/owner_dashboard/presentation/widgets/revenue_her
 import 'package:rijiki/features/owner_dashboard/presentation/widgets/skeleton_block.dart';
 import 'package:rijiki/features/owner_dashboard/presentation/widgets/summary_stat_row.dart';
 import 'package:rijiki/features/owner_dashboard/presentation/widgets/testimonial_export_shortcut.dart';
+import 'package:rijiki/features/rating/presentation/utils/testimonial_export.dart';
 
 class DashboardPage extends ConsumerWidget {
   const DashboardPage({super.key});
@@ -82,13 +83,7 @@ class DashboardPage extends ConsumerWidget {
               const RepeatCustomersSection(),
               const SizedBox(height: AppSpacing.xl),
               TestimonialExportShortcut(
-                onTap: () => ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    const SnackBar(
-                      content: Text('Fitur unduh rekap testimoni segera hadir.'),
-                    ),
-                  ),
+                onTap: () => startTestimonialExport(context, ref),
               ),
             ],
           ),
