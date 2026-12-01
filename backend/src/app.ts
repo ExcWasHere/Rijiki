@@ -20,6 +20,7 @@ import {
 import { profileRoutes } from './modules/profile/profile.routes';
 import { promosRoutes } from './modules/promos/promos.routes';
 import { managementTestimonialsRoutes, testimonialsRoutes } from './modules/ratings/ratings.routes';
+import { scansRoutes } from './modules/scans/scans.routes';
 import { servicesRoutes } from './modules/services/services.routes';
 import { webhooksRoutes } from './modules/webhooks/webhooks.routes';
 import { ownerWorkersRoutes, workersRoutes } from './modules/workers/workers.routes';
@@ -57,6 +58,7 @@ export function createApp() {
   app.route('/api/media', mediaRoutes);
   app.route('/api/profile', profileRoutes);
   app.route('/api/services', servicesRoutes);
+  app.route('/api/scans', scansRoutes);
   app.route('/api/promos', promosRoutes);
   app.route('/api/events', eventsRoutes);
   app.route('/api/orders', ordersRoutes);

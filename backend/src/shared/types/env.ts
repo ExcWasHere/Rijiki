@@ -21,6 +21,10 @@ export interface Bindings {
   AI_API_KEY?: string;
   AI_BASE_URL?: string;
   AI_MODEL?: string;
+  // Layanan ML sepatu (FastAPI + YOLO26-seg di Azure VM). Bila kosong,
+  // POST /api/scans membalas 503 ml_not_configured.
+  ML_SERVICE_URL?: string;
+  ML_API_KEY?: string;
   // Rate Limiting binding Cloudflare (opsional; middleware punya cadangan
   // per-isolate bila belum dipasang).
   AUTH_RATE_LIMITER?: RateLimitBinding;
