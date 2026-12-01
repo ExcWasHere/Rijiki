@@ -25,6 +25,7 @@ class OrderChatRepositoryImpl implements OrderChatRepository {
             OrderMessage.fromJson(raw as Map<String, dynamic>),
         ],
         unread: (json['unread'] as num? ?? 0).round(),
+        closed: json['closed'] as bool? ?? false,
       );
     } on AppException catch (e) {
       throw failureFromException(e);

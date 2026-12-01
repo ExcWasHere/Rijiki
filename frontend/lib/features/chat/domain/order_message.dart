@@ -53,8 +53,10 @@ class OrderMessage {
       senderId: json['sender_id'] as String? ?? '',
       senderRole: MessageSenderRole.fromJson(json['sender_role'] as String?),
       body: json['body'] as String? ?? '',
+      // Backend mengirim ISO-8601 UTC; tanpa toLocal() jam tampil 7 jam
+      // lebih awal (WIB = UTC+7). Model lain juga memakai toLocal().
       createdAt:
-          DateTime.tryParse(json['created_at'] as String? ?? '') ??
+          DateTime.tryParse(json['created_at'] as String? ?? '')?.toLocal() ??
           DateTime.now(),
       mine: json['mine'] as bool? ?? false,
     );
@@ -63,12 +65,19 @@ class OrderMessage {
 
 @immutable
 class OrderThread {
-  const OrderThread({required this.messages, required this.unread});
+  const OrderThread({
+    required this.messages,
+    required this.unread,
+    this.closed = false,
+  });
 
   final List<OrderMessage> messages;
 
   /// Pesan dari lawan bicara yang belum dibaca.
   final int unread;
+
+  /// Order sudah selesai/dibatalkan: riwayat tetap bisa dibaca, kirim ditutup.
+  final bool closed;
 
   static const OrderThread empty = OrderThread(messages: [], unread: 0);
 }

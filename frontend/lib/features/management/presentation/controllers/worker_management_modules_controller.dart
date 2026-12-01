@@ -18,6 +18,9 @@ const List<ManagementModule> _workerModules = [
     icon: Icons.receipt_long_rounded,
     color: AppColors.primary,
     permissions: {AppPermission.manageOrdersAll},
+    // Halaman yang sama dengan tab "Pesan" worker; karena worker ini punya
+    // manage_orders_all, daftar di sana otomatis berlabel "Semua order".
+    route: RoutePaths.workerOrders,
   ),
   ManagementModule(
     id: 'finance',

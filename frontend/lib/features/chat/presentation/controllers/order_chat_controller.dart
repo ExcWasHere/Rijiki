@@ -16,6 +16,7 @@ class OrderChatState {
     this.sending = false,
     this.loadFailed = false,
     this.errorMessage,
+    this.closed = false,
   });
 
   final List<OrderMessage> messages;
@@ -30,12 +31,16 @@ class OrderChatState {
   final bool loadFailed;
   final String? errorMessage;
 
+  /// Order sudah selesai/dibatalkan: input ditutup, riwayat tetap terbaca.
+  final bool closed;
+
   OrderChatState copyWith({
     List<OrderMessage>? messages,
     bool? loading,
     bool? sending,
     bool? loadFailed,
     String? errorMessage,
+    bool? closed,
     bool clearError = false,
   }) {
     return OrderChatState(
@@ -44,6 +49,7 @@ class OrderChatState {
       sending: sending ?? this.sending,
       loadFailed: loadFailed ?? this.loadFailed,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      closed: closed ?? this.closed,
     );
   }
 }
@@ -109,6 +115,7 @@ class OrderChatController extends Notifier<OrderChatState> {
         messages: thread.messages,
         loading: false,
         loadFailed: false,
+        closed: thread.closed,
         clearError: true,
       );
       _startPolling();
