@@ -95,12 +95,15 @@ class _OrderChatPageState extends ConsumerState<OrderChatPage> {
         child: Column(
           children: [
             Expanded(child: _buildBody(state, myRole)),
-            _Composer(
-              controller: _input,
-              sending: state.sending,
-              enabled: !state.loading && !state.loadFailed,
-              onSend: _send,
-            ),
+            if (state.closed)
+              const _ClosedNotice()
+            else
+              _Composer(
+                controller: _input,
+                sending: state.sending,
+                enabled: !state.loading && !state.loadFailed,
+                onSend: _send,
+              ),
           ],
         ),
       ),
@@ -376,6 +379,49 @@ class _Composer extends StatelessWidget {
               tooltip: 'Kirim',
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pengganti kolom input setelah order selesai/dibatalkan. Riwayat di atasnya
+/// tetap bisa dibaca; backend juga menolak pengiriman (`403 chat_closed`).
+class _ClosedNotice extends StatelessWidget {
+  const _ClosedNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(
+          top: BorderSide(color: AppColors.outline.withValues(alpha: 0.25)),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.lock_outline_rounded,
+                size: 18,
+                color: AppColors.onSurfaceVariant,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Percakapan ditutup karena order sudah selesai. Hubungi Rijiki bila masih perlu bantuan.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

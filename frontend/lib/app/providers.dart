@@ -40,7 +40,7 @@ import 'package:rijiki/features/points/domain/point_rule_repository.dart';
 import 'package:rijiki/features/profile/data/profile_repository_impl.dart';
 import 'package:rijiki/features/profile/domain/profile_repository.dart';
 import 'package:rijiki/features/rating/data/rating_repository_impl.dart';
-import 'package:rijiki/features/scan/data/mock_scan_repository.dart';
+import 'package:rijiki/features/scan/data/scan_repository_impl.dart';
 import 'package:rijiki/features/scan/domain/scan_repository.dart';
 import 'package:rijiki/features/rating/data/testimonial_manage_repository_impl.dart';
 import 'package:rijiki/features/rating/domain/rating_repository.dart';
@@ -132,11 +132,10 @@ final ratingRepositoryProvider = Provider<RatingRepository>((ref) {
   return RatingRepositoryImpl(api: ref.watch(apiClientProvider));
 });
 
-/// Fitur scan belum punya backend: modelnya masih dikerjakan. Repositori
-/// tiruan ini hanya hidup di build debug ([AppConstants.scanEnabled]); di
-/// release tab, CTA, dan route-nya disembunyikan sehingga tidak pernah dipanggil.
+/// Scan sepatu memakai layanan ML di backend (YOLO26-seg, Azure VM). Backend
+/// yang memegang URL dan API key, aplikasi hanya mengirim foto.
 final scanRepositoryProvider = Provider<ScanRepository>((ref) {
-  return MockScanRepository();
+  return ScanRepositoryImpl(api: ref.watch(apiClientProvider));
 });
 
 final testimonialManageRepositoryProvider =

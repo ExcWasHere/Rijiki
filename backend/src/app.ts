@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import { validateEnv } from './config/env';
 import { rateLimit } from './middleware/rate-limit';
+import { docsRoutes } from './docs/docs.routes';
 import { managementAnalyticsRoutes } from './modules/analytics/analytics.routes';
 import { authRoutes } from './modules/auth/auth.routes';
 import { managementCustomersRoutes } from './modules/customers/customers.routes';
@@ -20,6 +21,7 @@ import {
 import { profileRoutes } from './modules/profile/profile.routes';
 import { promosRoutes } from './modules/promos/promos.routes';
 import { managementTestimonialsRoutes, testimonialsRoutes } from './modules/ratings/ratings.routes';
+import { scansRoutes } from './modules/scans/scans.routes';
 import { servicesRoutes } from './modules/services/services.routes';
 import { webhooksRoutes } from './modules/webhooks/webhooks.routes';
 import { ownerWorkersRoutes, workersRoutes } from './modules/workers/workers.routes';
@@ -42,6 +44,9 @@ export function createApp() {
 
   app.get('/', (c) => c.json({ name: 'rijiki-backend', status: 'ok' }));
 
+  // Dokumentasi publik: /docs (Scalar) + /openapi.json. Tanpa data sensitif.
+  app.route('/', docsRoutes);
+
   // Endpoint tanpa autentikasi dibatasi per IP: menahan credential stuffing,
   // brute force OTP, dan banjir notifikasi webhook palsu.
   app.use(
@@ -57,6 +62,7 @@ export function createApp() {
   app.route('/api/media', mediaRoutes);
   app.route('/api/profile', profileRoutes);
   app.route('/api/services', servicesRoutes);
+  app.route('/api/scans', scansRoutes);
   app.route('/api/promos', promosRoutes);
   app.route('/api/events', eventsRoutes);
   app.route('/api/orders', ordersRoutes);

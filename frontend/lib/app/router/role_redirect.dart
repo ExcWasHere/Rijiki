@@ -86,8 +86,8 @@ abstract final class RoleRedirect {
       return null;
     }
 
-    // Scan masih memakai model tiruan (model asli belum selesai): route-nya
-    // hanya terbuka di build debug, meski tautan dibuka langsung.
+    // Scan bisa dimatikan lewat --dart-define=SCAN_DISABLED=true; saat mati,
+    // route-nya ditutup juga meski tautan dibuka langsung.
     if (!AppConstants.scanEnabled &&
         (location == RoutePaths.customerScan ||
             location.startsWith('${RoutePaths.customerScan}/'))) {

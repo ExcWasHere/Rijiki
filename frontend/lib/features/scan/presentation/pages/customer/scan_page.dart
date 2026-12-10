@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:rijiki/app/router/route_paths.dart';
 import 'package:rijiki/core/theme/app_colors.dart';
 import 'package:rijiki/core/theme/app_spacing.dart';
+import 'package:rijiki/features/scan/data/scan_image_compressor.dart';
 import 'package:rijiki/features/scan/presentation/controllers/scan_controller.dart';
 import 'package:rijiki/features/scan/presentation/utils/scan_navigation.dart';
 import 'package:rijiki/features/scan/presentation/widgets/scan_frame_overlay.dart';
@@ -145,7 +146,11 @@ class _ScanPageState extends ConsumerState<ScanPage>
   }
 
   void _startAnalysis(String path) {
-    unawaited(ref.read(scanControllerProvider.notifier).analyze(path));
+    // Foto dikompres dulu (maks 1600 px, JPG 85) supaya tidak melebihi batas
+    // 5 MB backend. Notifier diambil sebelum await agar tetap valid meski
+    // halaman ini sudah diganti.
+    final controller = ref.read(scanControllerProvider.notifier);
+    unawaited(compressScanImage(path).then(controller.analyze));
     context.pushReplacement(RoutePaths.customerScanAnalyzing);
   }
 

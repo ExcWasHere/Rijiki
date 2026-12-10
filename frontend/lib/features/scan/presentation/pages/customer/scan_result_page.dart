@@ -9,6 +9,7 @@ import 'package:rijiki/features/scan/presentation/controllers/scan_controller.da
 import 'package:rijiki/features/scan/presentation/utils/scan_navigation.dart';
 import 'package:rijiki/features/scan/presentation/widgets/recommended_service_card.dart';
 import 'package:rijiki/features/scan/presentation/widgets/scan_result_card.dart';
+import 'package:rijiki/shared/widgets/app_card.dart';
 import 'package:rijiki/shared/widgets/empty_state.dart';
 
 class ScanResultPage extends ConsumerWidget {
@@ -74,30 +75,48 @@ class ScanResultPage extends ConsumerWidget {
           const SizedBox(height: AppSpacing.lg),
           Text('Hasil analisis', style: textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm + 4),
-          ScanResultCard(
-            icon: Icons.checkroom_rounded,
-            title: 'Tipe sepatu',
-            predictions: [result.shoeType],
-          ),
-          const SizedBox(height: 12),
-          ScanResultCard(
-            icon: Icons.layers_outlined,
-            title: 'Material',
-            predictions: [result.material],
-          ),
-          const SizedBox(height: 12),
-          ScanResultCard(
-            icon: Icons.water_drop_outlined,
-            title: 'Kondisi',
-            predictions: result.conditions,
-          ),
+          // Model belum punya kelas tipe sepatu, jadi kartu ini hanya muncul
+          // bila suatu saat backend mengirimkannya.
+          if (result.shoeType != null) ...[
+            ScanResultCard(
+              icon: Icons.checkroom_rounded,
+              title: 'Tipe sepatu',
+              predictions: [result.shoeType!],
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (result.material != null) ...[
+            ScanResultCard(
+              icon: Icons.layers_outlined,
+              title: 'Material',
+              predictions: [result.material!],
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (result.conditions.isNotEmpty)
+            ScanResultCard(
+              icon: Icons.water_drop_outlined,
+              title: 'Kondisi',
+              predictions: result.conditions,
+            )
+          else
+            const _NoConditionCard(),
           const SizedBox(height: AppSpacing.lg),
           Text('Layanan yang cocok', style: textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm + 4),
-          RecommendedServiceCard(
-            service: result.recommendedService,
-            reason: result.recommendationReason,
-          ),
+          if (result.recommendedService != null)
+            RecommendedServiceCard(
+              service: result.recommendedService!,
+              reason:
+                  result.recommendationReason ??
+                  'Dipilih berdasarkan kondisi sepatu pada foto.',
+            )
+          else
+            const _NoRecommendationCard(),
+          if (result.warnings.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.sm),
+            _WarningNote(warnings: result.warnings),
+          ],
           const SizedBox(height: AppSpacing.md),
           const _Disclaimer(),
         ],
@@ -121,13 +140,23 @@ class ScanResultPage extends ConsumerWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Tanpa rekomendasi, customer diarahkan memilih layanan sendiri.
                 FilledButton(
-                  onPressed: () => context.go(
-                    RoutePaths.orderCreateFor(
-                      serviceId: result.recommendedService.id,
-                    ),
+                  onPressed: () {
+                    final service = result.recommendedService;
+                    if (service == null) {
+                      context.go(RoutePaths.customerServices);
+                      return;
+                    }
+                    context.go(
+                      RoutePaths.orderCreateFor(serviceId: service.id),
+                    );
+                  },
+                  child: Text(
+                    result.recommendedService == null
+                        ? 'Pilih layanan sendiri'
+                        : 'Pesan layanan ini',
                   ),
-                  child: const Text('Pesan layanan ini'),
                 ),
                 TextButton(
                   onPressed: () =>
@@ -163,6 +192,114 @@ class _Disclaimer extends StatelessWidget {
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: AppColors.onSurfaceVariant),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Kondisi kosong: model tidak menemukan kelas kondisi di atas ambang. Ini
+/// hasil yang sah (mis. foto bukan sepatu), bukan error.
+class _NoConditionCard extends StatelessWidget {
+  const _NoConditionCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return AppCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.help_outline_rounded,
+            size: 20,
+            color: AppColors.onSurfaceVariant,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Kondisi belum terbaca', style: textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  'Coba foto ulang dengan sepatu memenuhi bingkai dan pencahayaan cukup.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tidak ada aturan rekomendasi yang cocok: arahkan customer memilih sendiri.
+class _NoRecommendationCard extends StatelessWidget {
+  const _NoRecommendationCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return AppCard(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(
+            Icons.tune_rounded,
+            size: 20,
+            color: AppColors.onSurfaceVariant,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Belum ada rekomendasi otomatis', style: textTheme.titleMedium),
+                const SizedBox(height: 4),
+                Text(
+                  'Pilih layanan sendiri, atau serahkan sepatumu ke outlet untuk dicek langsung.',
+                  style: textTheme.bodySmall?.copyWith(
+                    color: AppColors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Catatan dari backend, mis. "layanan X belum ada di CMS".
+class _WarningNote extends StatelessWidget {
+  const _WarningNote({required this.warnings});
+
+  final List<String> warnings;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(
+          Icons.info_outline_rounded,
+          size: 16,
+          color: AppColors.onSurfaceVariant,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            warnings.join(' '),
+            style: textTheme.bodySmall?.copyWith(
+              color: AppColors.onSurfaceVariant,
+            ),
           ),
         ),
       ],

@@ -20,8 +20,9 @@ class ScanAnalyzingPage extends ConsumerStatefulWidget {
 
 class _ScanAnalyzingPageState extends ConsumerState<ScanAnalyzingPage>
     with SingleTickerProviderStateMixin {
+  // Model saat ini mengenali material dan kondisi; tipe sepatu belum ada.
   static const List<String> _steps = [
-    'Mengenali tipe sepatu',
+    'Mengirim foto',
     'Mengenali material',
     'Memeriksa kondisi',
     'Menyusun rekomendasi',
