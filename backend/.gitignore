@@ -34,3 +34,7 @@ lerna-debug.log*
 
 # hasil bundel test
 test-build/
+
+# QA suite: kredensial akun uji & state antar-test
+test/qa/.env.qa
+test/qa/.state.json
