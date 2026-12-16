@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rijiki/core/theme/app_colors.dart';
 import 'package:rijiki/core/theme/app_spacing.dart';
+import 'package:rijiki/features/profile/presentation/widgets/profile_avatar.dart';
 
 class OwnerGreetingHeader extends StatelessWidget {
   const OwnerGreetingHeader({
@@ -25,8 +26,6 @@ class OwnerGreetingHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final hasAvatar = avatarUrl != null && avatarUrl!.isNotEmpty;
-    final initial = name.isEmpty ? '?' : name.characters.first.toUpperCase();
 
     return Row(
       children: [
@@ -63,22 +62,12 @@ class OwnerGreetingHeader extends StatelessWidget {
                 end: Alignment.bottomRight,
               ),
             ),
-            child: CircleAvatar(
+            child: ProfileAvatar(
+              name: name,
+              avatarUrl: avatarUrl,
               radius: 22,
               backgroundColor: AppColors.surface,
-              foregroundImage: hasAvatar
-                  ? ResizeImage(
-                      NetworkImage(avatarUrl!),
-                      width: (44 * MediaQuery.devicePixelRatioOf(context))
-                          .round(),
-                    )
-                  : null,
-              child: Text(
-                initial,
-                style: textTheme.titleMedium?.copyWith(
-                  color: AppColors.primaryDark,
-                ),
-              ),
+              foregroundColor: AppColors.primaryDark,
             ),
           ),
         ),

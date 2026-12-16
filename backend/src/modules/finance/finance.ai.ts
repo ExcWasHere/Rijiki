@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { Bindings } from '../../shared/types/env';
+import type { AiConfig } from '../../shared/ai/config';
+import { extractJsonObject } from '../../shared/ai/json';
 import { toNumber, toNumberOrNull } from '../../shared/utils/number';
 import type { ExpenseType } from './finance.types';
 
@@ -15,25 +16,6 @@ export const CONFIDENCE_THRESHOLD = 0.7;
 
 /** Batas waktu satu panggilan AI; PRD meminta hasil di bawah sekitar 15 detik. */
 const AI_TIMEOUT_MS = 20_000;
-
-const DEFAULT_BASE_URL = 'https://api.inferhub.dev';
-const DEFAULT_MODEL = 'cb/deepseek-v4.1-flash';
-
-export interface AiConfig {
-  apiKey: string;
-  baseUrl: string;
-  model: string;
-}
-
-export function getAiConfig(env: Bindings): AiConfig | null {
-  const apiKey = env.AI_API_KEY?.trim();
-  if (!apiKey) return null;
-  return {
-    apiKey,
-    baseUrl: (env.AI_BASE_URL?.trim() || DEFAULT_BASE_URL).replace(/\/+$/, ''),
-    model: env.AI_MODEL?.trim() || DEFAULT_MODEL,
-  };
-}
 
 const EXPENSE_TYPES = ['material', 'equipment', 'external_service', 'other'] as const;
 
@@ -94,20 +76,6 @@ function isDateString(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
 }
 
-/** Ambil objek JSON dari balasan model walau dibungkus teks atau blok kode. */
-function extractJson(content: string): unknown {
-  const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(content);
-  const candidate = fenced?.[1] ?? content;
-  const start = candidate.indexOf('{');
-  const end = candidate.lastIndexOf('}');
-  if (start < 0 || end <= start) return null;
-  try {
-    return JSON.parse(candidate.slice(start, end + 1));
-  } catch {
-    return null;
-  }
-}
-
 type ContentPart =
   | { type: 'text'; text: string }
   | { type: 'image_url'; image_url: { url: string } };
@@ -165,7 +133,7 @@ export async function parseExpenseWithAi(
   const content = payload.choices?.[0]?.message?.content;
   if (typeof content !== 'string') throw new Error('AI tidak mengembalikan konten');
 
-  const parsed = responseSchema.safeParse(extractJson(content));
+  const parsed = responseSchema.safeParse(extractJsonObject(content));
   if (!parsed.success) throw new Error('Balasan AI bukan JSON yang diharapkan');
 
   const items: ParsedExpenseItem[] = parsed.data.items.map((item) => {

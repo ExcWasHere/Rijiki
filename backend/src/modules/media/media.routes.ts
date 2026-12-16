@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { authMiddleware } from '../../middleware/auth';
+import { authMiddleware, invalidateAuthCacheFromRequest } from '../../middleware/auth';
 import { requirePermission } from '../../middleware/permission';
 import { AppError } from '../../shared/errors';
 import type { AppEnv } from '../../shared/types/env';
@@ -25,6 +25,7 @@ mediaRoutes.post('/avatar', async (c) => {
   const { user } = c.get('user');
 
   const result = await mediaService.uploadAvatar(c.env, user.id, user.avatar_url, body['image']);
+  await invalidateAuthCacheFromRequest(c);
   return c.json(result, 201);
 });
 

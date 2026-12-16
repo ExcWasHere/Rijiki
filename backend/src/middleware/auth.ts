@@ -61,6 +61,13 @@ export async function invalidateAuthCache(token: string): Promise<void> {
   cache.delete(await tokenKey(token));
 }
 
+/** Buang cache konteks auth untuk token pada request yang baru mengubah profil. */
+export async function invalidateAuthCacheFromRequest(c: Context): Promise<void> {
+  const header = c.req.header('Authorization');
+  const token = header?.startsWith('Bearer ') ? header.slice(7) : null;
+  if (token) await invalidateAuthCache(token);
+}
+
 async function loadAuthContext(env: AppEnv['Bindings'], token: string): Promise<AuthContextUser> {
   const anon = getSupabaseAnon(env);
   const { data: authData, error: authError } = await anon.auth.getUser(token);

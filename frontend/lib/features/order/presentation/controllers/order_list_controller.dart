@@ -32,8 +32,9 @@ final filteredOrdersProvider = Provider<AsyncValue<List<CustomerOrder>>>((ref) {
 });
 
 Future<void> refreshOrders(WidgetRef ref) async {
+  ref.invalidate(ordersProvider);
   try {
-    await ref.refresh(ordersProvider.future);
+    await ref.read(ordersProvider.future);
   } catch (_) {
   }
 }
