@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { authMiddleware } from '../../middleware/auth';
+import { authMiddleware, invalidateAuthCacheFromRequest } from '../../middleware/auth';
 import { AppError } from '../../shared/errors';
 import type { AppEnv } from '../../shared/types/env';
 import { parseInput } from '../../shared/utils/validate';
@@ -28,6 +28,7 @@ profileRoutes.patch('/', authMiddleware, async (c) => {
   const input = parseInput(updateProfileSchema, await c.req.json().catch(() => null));
 
   await updateProfile(c.env, user, input);
+  await invalidateAuthCacheFromRequest(c);
 
   return c.json(await loadAuthContext(c.env, user.id));
 });

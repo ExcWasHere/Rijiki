@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { authMiddleware } from '../../middleware/auth';
+import { authMiddleware, invalidateAuthCacheFromRequest } from '../../middleware/auth';
 import { AppError } from '../../shared/errors';
 import type { AppEnv } from '../../shared/types/env';
 import { parseInput } from '../../shared/utils/validate';
@@ -83,12 +83,14 @@ authRoutes.post('/change-password', authMiddleware, async (c) => {
 authRoutes.post('/change-email', authMiddleware, async (c) => {
   const input = parseInput(requestEmailChangeSchema, await c.req.json().catch(() => null));
   await authService.requestEmailChange(c.env, c.get('user').user, input);
+  await invalidateAuthCacheFromRequest(c);
   return c.json({ message: 'Kode verifikasi dikirim ke email baru' });
 });
 
 authRoutes.post('/confirm-email-change', authMiddleware, async (c) => {
   const input = parseInput(confirmEmailChangeSchema, await c.req.json().catch(() => null));
   await authService.confirmEmailChange(c.env, input);
+  await invalidateAuthCacheFromRequest(c);
 
   const { user } = c.get('user');
   return c.json(await loadAuthContext(c.env, user.id));

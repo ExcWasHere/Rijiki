@@ -23,7 +23,7 @@ Seluruh endpoint tersedia sebagai OpenAPI 3.1 dan dirender Scalar:
 
 Sumber dokumen di `src/docs/` (`openapi.ts`, `openapi.paths.ts`, `openapi.schemas.ts`).
 `test/docs.test.ts` membandingkannya dengan rute yang benar-benar terdaftar, jadi endpoint baru
-tanpa entri di `openapi.paths.ts` membuat `npm test` gagal. Panduan pemakaian: `../docs/API.md`.
+tanpa entri di `openapi.paths.ts` membuat `npm test` gagal. Panduan lokal berada di `docs/` (tidak ikut repo).
 
 Endpoint yang butuh login: ambil `access_token` dari `POST /api/auth/login`, lalu kirim
 `Authorization: Bearer <access_token>` (di Scalar: tombol **Authorize**).

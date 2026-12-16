@@ -3,10 +3,12 @@ import { readImageFile } from '../../shared/storage/image';
 import { buildKey, putImage } from '../../shared/storage/r2';
 import type { Bindings } from '../../shared/types/env';
 import type { AuthContextUser } from '../../shared/types/user';
+import { getAiConfig } from '../../shared/ai/config';
+import { arrayBufferToBase64 } from '../../shared/utils/base64';
 import { logActivity } from '../../shared/utils/activity-log';
 import { buildXlsx } from '../../shared/utils/xlsx';
 import type { SheetValue } from '../../shared/utils/xlsx';
-import { getAiConfig, parseExpenseWithAi } from './finance.ai';
+import { parseExpenseWithAi } from './finance.ai';
 import { buildSeries, expenseByType, planPeriod, sumByType } from './finance.period';
 import type { DateRange } from './finance.period';
 import {
@@ -282,16 +284,6 @@ export async function parseExpense(
     });
     return failedDraft(row.id);
   }
-}
-
-function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
-  let binary = '';
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
-  }
-  return btoa(binary);
 }
 
 export async function confirmExpenseDraft(

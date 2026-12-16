@@ -18,6 +18,8 @@ import {
 import type { ListNotificationsQuery } from './notifications.schema';
 import type { NotificationListPage } from './notifications.types';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export interface NotifyInput {
   userId: string | null | undefined;
   type: string;
@@ -100,6 +102,9 @@ export async function readNotification(
   userId: string,
   notificationId: string,
 ): Promise<{ unread: number }> {
+  if (!UUID_RE.test(notificationId)) {
+    throw new AppError(404, 'not_found', 'Notifikasi tidak ditemukan');
+  }
   const found = await markReadRow(env, userId, notificationId);
   if (!found) throw new AppError(404, 'not_found', 'Notifikasi tidak ditemukan');
   return { unread: await countUnreadRows(env, userId) };

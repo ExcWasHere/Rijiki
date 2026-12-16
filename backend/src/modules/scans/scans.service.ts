@@ -1,8 +1,10 @@
 import { AppError } from '../../shared/errors';
+import { getAiConfig } from '../../shared/ai/config';
 import { readImageFile } from '../../shared/storage/image';
 import { buildKey, deleteObject, putImage } from '../../shared/storage/r2';
 import type { Bindings } from '../../shared/types/env';
 import type { AuthContextUser } from '../../shared/types/user';
+import { predictShoeWithAi } from './scans.ai';
 import { predictShoe } from './scans.ml';
 import { recommendService } from './scans.recommendation';
 import {
@@ -13,12 +15,13 @@ import {
   insertScanRow,
 } from './scans.repo';
 import type { ScanRow } from './scans.repo';
-import type { ScanResultView } from './scans.types';
+import type { MlPredictResult, ScanResultView } from './scans.types';
 
 /** Foto scan disimpan di bucket privat (`scans/`), sesuai PRD Bagian 22. */
 export const SCAN_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 const DEFAULT_CONF = 0.25;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type ScanSummary = Omit<ScanResultView, 'analysis'>;
 
@@ -64,7 +67,27 @@ export async function createScan(
   const image = await readImageFile(body['image'], SCAN_IMAGE_MAX_BYTES);
   const shoeId = typeof body['shoe_id'] === 'string' && body['shoe_id'] ? body['shoe_id'] : null;
 
-  const analysis = await predictShoe(env, image, conf ?? DEFAULT_CONF);
+  let analysis: MlPredictResult;
+  try {
+    analysis = await predictShoe(env, image, conf ?? DEFAULT_CONF);
+  } catch (mlError) {
+    const aiConfig = getAiConfig(env);
+    if (!aiConfig) throw mlError;
+
+    console.warn(
+      'scans: layanan ML gagal, beralih ke InferHub',
+      mlError instanceof Error ? mlError.message : mlError,
+    );
+    try {
+      analysis = await predictShoeWithAi(aiConfig, image);
+    } catch (aiError) {
+      console.error(
+        'scans: fallback InferHub juga gagal',
+        aiError instanceof Error ? aiError.message : aiError,
+      );
+      throw new AppError(502, 'ml_unavailable', 'Analisis sepatu sedang tidak tersedia. Coba lagi ya.');
+    }
+  }
 
   const key = buildKey('scans', ctx.user.id, image.ext);
   await putImage(env, 'private', key, image);
@@ -119,6 +142,8 @@ export async function getScan(
   ctx: AuthContextUser,
   id: string,
 ): Promise<ScanSummary> {
+  if (!UUID_RE.test(id)) throw new AppError(404, 'scan_not_found', 'Hasil scan tidak ditemukan');
+
   const owner = await findScanOwner(env, id);
   if (!owner) throw new AppError(404, 'scan_not_found', 'Hasil scan tidak ditemukan');
 

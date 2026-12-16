@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +14,7 @@ import 'package:rijiki/features/onboarding/presentation/controllers/onboarding_c
     show LocateResult, LocationSource;
 import 'package:rijiki/features/onboarding/presentation/pages/location_picker_page.dart';
 import 'package:rijiki/features/profile/presentation/controllers/edit_profile_controller.dart';
+import 'package:rijiki/features/profile/presentation/widgets/profile_avatar.dart';
 import 'package:rijiki/shared/widgets/app_button.dart';
 import 'package:rijiki/shared/widgets/app_text_field.dart';
 import 'package:rijiki/shared/widgets/image_source_sheet.dart';
@@ -374,57 +373,6 @@ class _AvatarPicker extends StatelessWidget {
   final bool enabled;
   final VoidCallback onTap;
 
-  String get _initials {
-    final words = name
-        .trim()
-        .split(RegExp(r'\s+'))
-        .where((word) => word.isNotEmpty)
-        .toList();
-    if (words.isEmpty) return '?';
-    if (words.length == 1) return words.first[0].toUpperCase();
-    return '${words.first[0]}${words.last[0]}'.toUpperCase();
-  }
-
-  Widget _initialsBox(BuildContext context) {
-    return ColoredBox(
-      color: AppColors.primary,
-      child: Center(
-        child: Text(
-          _initials,
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            color: AppColors.onPrimary,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _image(BuildContext context) {
-    final fallback = _initialsBox(context);
-    Widget errorBuilder(BuildContext _, Object _, StackTrace? _) => fallback;
-
-    final local = avatarPath;
-    if (local != null) {
-      return Image.file(
-        File(local),
-        fit: BoxFit.cover,
-        errorBuilder: errorBuilder,
-      );
-    }
-
-    final remote = avatarUrl;
-    if (remote == null || remote.isEmpty) return fallback;
-    if (remote.startsWith('http')) {
-      return Image.network(
-        remote,
-        fit: BoxFit.cover,
-        errorBuilder: errorBuilder,
-      );
-    }
-    return Image.file(File(remote), fit: BoxFit.cover, errorBuilder: errorBuilder);
-  }
-
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -439,7 +387,15 @@ class _AvatarPicker extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
-                child: ClipOval(child: _image(context)),
+                child: ClipOval(
+                  child: ProfileAvatar(
+                    name: name,
+                    avatarUrl: avatarPath ?? avatarUrl,
+                    radius: _size / 2,
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.onPrimary,
+                  ),
+                ),
               ),
               Positioned(
                 right: -2,

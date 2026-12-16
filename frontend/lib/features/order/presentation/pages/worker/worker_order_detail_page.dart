@@ -686,6 +686,7 @@ class _ActionBarState extends ConsumerState<_ActionBar> {
     final next = _order.staff?.nextStatus;
     if (next == null) return;
     if (next == OrderStatus.delivery && !await _ensureLocationReady()) return;
+    if (!mounted) return;
 
     if (next == OrderStatus.completed) {
       final confirmed = await showDialog<bool>(
@@ -707,7 +708,7 @@ class _ActionBarState extends ConsumerState<_ActionBar> {
           ],
         ),
       );
-      if (confirmed != true) return;
+      if (confirmed != true || !mounted) return;
     }
 
     final ok = await _run(
